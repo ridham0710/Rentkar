@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveEasy – Drive Your Freedom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Google Identity Services SDK (for Google Sign-In) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="goTo('home')">Drive<span>Easy</span></div>
+    <ul class="nav-links">
+      <li><a onclick="goTo('home')" class="active" id="nav-home">Home</a></li>
+      <li><a onclick="goTo('categories')" id="nav-categories">Categories</a></li>
+      <li><a onclick="goTo('contact')" id="nav-contact">Contact Us</a></li>
+      
+      <li id="nav-profile-area">
+        <button class="profile-btn" onclick="openAuth()">Login / Signup</button>
+      </li>
+    </ul>
+    <div class="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="goTo('home');toggleMobile()">🏠 Home</a>
+  <a onclick="goTo('categories');toggleMobile()">🚗 Categories</a>
+  <a onclick="goTo('contact');toggleMobile()">📞 Contact Us</a>
+  <a onclick="handleMobileProfile()">👤 Profile</a>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">✦ India's Premium Vehicle Rental</div>
+      <h1>Drive Your<br><span>Freedom.</span></h1>
+      <p>Rent cars, bikes, scooty & boats on hourly or daily basis. 1000+ vehicles across 20+ cities. Instant booking, zero hassle.</p>
+
+      <div class="search-box">
+        <div class="search-field">
+          <label>📍 City</label>
+          <select id="hero-city">
+            <option value="">Select City</option>
+            <option>Bangalore</option><option>Mumbai</option><option>Delhi</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+            <option>Goa</option><option>Jaipur</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label>📅 From Date</label>
+          <div id="hero-from-anchor"></div>
+        </div>
+        <div class="search-field">
+          <label>📅 To Date</label>
+          <div id="hero-to-anchor"></div>
+        </div>
+        <div class="search-field">
+          <label>⏰ Pickup Time</label>
+          <div id="hero-time-anchor"></div>
+          <input type="hidden" id="hero-time" value="10:00">
+        </div>
+        <button class="search-btn" onclick="heroSearch()">🔍 Search</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item"><div class="num">1600+</div><div class="lbl">Vehicles</div></div>
+        <div class="stat-item"><div class="num">20+</div><div class="lbl">Cities</div></div>
+        <div class="stat-item"><div class="num">4.8★</div><div class="lbl">Avg Rating</div></div>
+        <div class="stat-item"><div class="num">150k+</div><div class="lbl">Happy Renters</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Browse by <span>Category</span></div>
+        <div class="section-sub">Find the perfect vehicle for every occasion</div>
+      </div>
+    </div>
+    <div class="category-pills" id="home-cats">
+      <div class="pill active" onclick="filterCategory('All')"><span class="icon">🚘</span> All</div>
+      <div class="pill" onclick="filterCategory('SUV')"><span class="icon">🚙</span> SUV</div>
+      <div class="pill" onclick="filterCategory('Sedan')"><span class="icon">🚗</span> Sedan</div>
+      <div class="pill" onclick="filterCategory('Hatchback')"><span class="icon">🚕</span> Hatchback</div>
+      <div class="pill" onclick="filterCategory('Scooty')"><span class="icon">🛵</span> Scooty</div>
+      <div class="pill" onclick="filterCategory('Bike')"><span class="icon">🏍️</span> Bike</div>
+      <div class="pill" onclick="filterCategory('Boat')"><span class="icon">⛵</span> Boats</div>
+    </div>
+    <div class="vehicles-grid" id="home-vehicles"></div>
+  </section>
+
+  <!-- BRANDS -->
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Shop by <span>Brand</span></div>
+        <div class="section-sub">Premium brands, exceptional experience</div>
+      </div>
+    </div>
+    <div class="brands-grid" id="brands-grid"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="section-header">
+      <div class="section-title">How It <span>Works</span></div>
+    </div>
+    <div class="steps">
+      <div class="step-card"><div class="step-num">01</div><div class="step-title">Choose Your City</div><div class="step-desc">Select your pickup city and preferred date & time for rental.</div></div>
+      <div class="step-card"><div class="step-num">02</div><div class="step-title">Browse Vehicles</div><div class="step-desc">Filter by type, brand, and price. View detailed specs and real photos.</div></div>
+      <div class="step-card"><div class="step-num">03</div><div class="step-title">Book & Pay</div><div class="step-desc">Secure payment via UPI, cards, or net banking. Instant confirmation.</div></div>
+      <div class="step-card"><div class="step-num">04</div><div class="step-title">Pick Up & Go</div><div class="step-desc">Visit the pickup point, show your booking ID, and enjoy your ride!</div></div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">What <span>Renters</span> Say</div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Booked a BMW X5 for a Coorg trip — spotless condition, super easy pickup. Will use DriveEasy every time!"</div><div class="review-author"><div class="review-avatar">👨</div><div><div class="review-name">Arjun Mehta</div><div class="review-loc">Bangalore</div></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Rented a scooty for exploring Goa. Affordable, well-maintained, and staff was incredibly helpful."</div><div class="review-author"><div class="review-avatar">👩</div><div><div class="review-name">Priya Sharma</div><div class="review-loc">Goa</div></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★☆</div><div class="review-text">"The boat rental experience was surreal. Great selection and transparent pricing. Highly recommend!"</div><div class="review-author"><div class="review-avatar">🧑</div><div><div class="review-name">Rahul Nair</div><div class="review-loc">Kerala</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">Drive<span>Easy</span></div>
+        <p>India's most loved vehicle rental platform. Drive your adventure, your way.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a>About Us</a><a>Careers</a><a>Blog</a><a>Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a onclick="goTo('contact')">Contact Us</a><a>Help Center</a><a>Insurance</a><a>Safety</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a>Privacy Policy</a><a>Terms of Service</a><a>Cookie Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 DriveEasy. All rights reserved.</p>
+      <p>Made with ❤️ in India</p>
+    </div>
+  </footer>
+</div>
+
+<!-- CATEGORIES PAGE -->
+<div class="page" id="page-categories">
+  <section class="section" style="padding-top:3rem;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">All <span>Vehicles</span></div>
+        <div class="section-sub" id="cat-subtitle">Browse and filter our complete fleet</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;background:var(--surface);padding:1.2rem;border-radius:var(--radius);border:1px solid var(--border);">
+      <div class="search-field" style="flex:1;min-width:140px;">
+        <label>📍 City</label>
+        <select id="filter-city">
+          <option value="">All Cities</option>
+          <option>Bangalore</option><option>Mumbai</option><option>Delhi</option>
+          <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+          <option>Goa</option><option>Jaipur</option>
+        </select>
+      </div>
+      <div class="search-field" style="flex:1;min-width:140px;">
+        <label>🚗 Type</label>
+        <select id="filter-type" onchange="applyFilters()">
+          <option value="">All Types</option>
+          <option>SUV</option><option>Sedan</option><option>Hatchback</option>
+          <option>Scooty</option><option>Bike</option><option>Boat</option>
+        </select>
+      </div>
+      <div class="search-field" style="flex:1;min-width:140px;">
+        <label>🏷️ Brand</label>
+        <select id="filter-brand" onchange="applyFilters()">
+          <option value="">All Brands</option>
+          <option>BMW</option><option>Audi</option><option>Mercedes</option>
+          <option>Toyota</option><option>Honda</option><option>Tata</option>
+          <option>Mahindra</option><option>Yamaha</option><option>Royal Enfield</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="search-btn" onclick="applyFilters()" style="height:44px;">Apply Filters</button>
+      </div>
+    </div>
+
+    <div class="category-pills" id="cat-pills">
+      <div class="pill active" onclick="setCatPill(this,'All')">🚘 All</div>
+      <div class="pill" onclick="setCatPill(this,'SUV')">🚙 SUV</div>
+      <div class="pill" onclick="setCatPill(this,'Sedan')">🚗 Sedan</div>
+      <div class="pill" onclick="setCatPill(this,'Hatchback')">🚕 Hatchback</div>
+      <div class="pill" onclick="setCatPill(this,'Scooty')">🛵 Scooty</div>
+      <div class="pill" onclick="setCatPill(this,'Bike')">🏍️ Bike</div>
+      <div class="pill" onclick="setCatPill(this,'Boat')">⛵ Boat</div>
+    </div>
+
+    <div id="cat-results-banner" style="display:none;" class="results-banner">
+      <div class="results-info" id="cat-results-info"></div>
+      <div class="results-count" id="cat-results-count"></div>
+    </div>
+
+    <div class="vehicles-grid" id="cat-vehicles"></div>
+  </section>
+</div>
+
+<!-- VEHICLE DETAIL PAGE -->
+<div class="page" id="page-detail">
+  <div style="padding:2rem 5%;">
+    <button onclick="history.back();goBack()" style="background:none;border:1px solid var(--border);color:var(--muted);padding:.5rem 1rem;border-radius:8px;cursor:pointer;margin-bottom:1.5rem;font-family:'DM Sans',sans-serif;">← Back</button>
+    <div class="detail-hero" id="detail-hero">🚗</div>
+    <div class="detail-grid" id="detail-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING PAGE -->
+<div class="page" id="page-booking">
+  <div class="bk-page">
+
+    <!-- Header -->
+    <div class="bk-header">
+      <button onclick="goTo('detail')" class="bk-back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div>
+        <h2 class="bk-title">Complete Your <span>Booking</span></h2>
+        <p class="bk-sub">Choose dates, times & your nearest DriveEasy office</p>
+      </div>
+    </div>
+
+    <!-- Vehicle summary strip -->
+    <div id="booking-vehicle-summary" class="bk-vehicle-strip"></div>
+
+    <!-- Main content -->
+    <div class="bk-body">
+
+      <!-- LEFT column -->
+      <div class="bk-left">
+
+        <!-- Section: Dates & Times -->
+        <div class="bk-section">
+          <div class="bk-section-head">
+            <div class="bk-section-num">01</div>
+            <div>
+              <div class="bk-section-title">Pickup & Drop Dates</div>
+              <div class="bk-section-sub">Select your rental period</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">📅 Pickup Date</label>
+              <div id="book-from-anchor"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">📅 Drop Date</label>
+              <div id="book-to-anchor"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">⏰ Pickup Time</label>
+              <div id="book-time-from-anchor"></div>
+              <input type="hidden" id="book-time-from" value="10:00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">⏰ Drop Time</label>
+              <div id="book-time-to-anchor"></div>
+              <input type="hidden" id="book-time-to" value="10:00">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Pickup Office -->
+        <div class="bk-section">
+          <div class="bk-section-head">
+            <div class="bk-section-num">02</div>
+            <div>
+              <div class="bk-section-title">Pickup Office</div>
+              <div class="bk-section-sub">Choose your vehicle pickup location</div>
+            </div>
+          </div>
+          <div class="city-badge" id="pickup-city-badge">Loading offices...</div>
+          <div class="office-grid" id="pickup-offices"></div>
+        </div>
+
+        <!-- Section: Drop Office -->
+        <div class="bk-section">
+          <div class="bk-section-head">
+            <div class="bk-section-num">03</div>
+            <div>
+              <div class="bk-section-title">Drop-off Office</div>
+              <div class="bk-section-sub">Where will you return the vehicle?</div>
+            </div>
+          </div>
+          <div class="office-grid" id="drop-offices"></div>
+          <button class="same-loc-btn" onclick="setSameAsPickup()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Same as pickup office
+          </button>
+        </div>
+
+        <!-- Section: License -->
+        <div class="bk-section">
+          <div class="bk-section-head">
+            <div class="bk-section-num">04</div>
+            <div>
+              <div class="bk-section-title">Driving License <span class="license-required">Required</span></div>
+              <div class="bk-section-sub">Upload a clear photo of your valid driving license</div>
+            </div>
+          </div>
+          <div class="license-dropzone" id="licenseDropzone" onclick="document.getElementById('licenseInput').click()" ondragover="licenseDragOver(event)" ondragleave="licenseDragLeave(event)" ondrop="licenseDrop(event)">
+            <input type="file" id="licenseInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none" onchange="licenseSelected(this)">
+            <div id="license-upload-prompt">
+              <div style="font-size:2.2rem;margin-bottom:.5rem;">📄</div>
+              <div style="font-weight:600;margin-bottom:.25rem;font-size:.92rem;">Click to upload or drag & drop</div>
+              <div style="font-size:.78rem;color:var(--muted);">JPG, PNG, PDF • Max 5MB</div>
+            </div>
+            <div id="license-preview" style="display:none;">
+              <img id="license-img-preview" src="" alt="License preview" style="max-height:140px;max-width:100%;border-radius:8px;object-fit:contain;">
+              <div id="license-pdf-preview" style="display:none;font-size:2.5rem;">📄</div>
+              <div id="license-file-name" style="margin-top:.5rem;font-size:.84rem;font-weight:600;color:var(--accent);"></div>
+              <div style="font-size:.73rem;color:var(--muted);margin-top:.15rem;" id="license-file-size"></div>
+              <button type="button" class="license-remove-btn" onclick="removeLicense(event)">✕ Remove</button>
+            </div>
+          </div>
+          <div class="license-tips">
+            <div class="license-tip">✅ Front & back visible</div>
+            <div class="license-tip">✅ Name & number readable</div>
+            <div class="license-tip">✅ License must be valid</div>
+            <div class="license-tip">🔒 Encrypted & secure</div>
+          </div>
+        </div>
+
+      </div><!-- .bk-left -->
+
+      <!-- RIGHT column: price + proceed -->
+      <div class="bk-right">
+        <div class="bk-summary-card">
+          <div class="bk-summary-title">Price Breakdown</div>
+          <div id="book-price-breakdown"></div>
+          <button class="bk-proceed-btn" onclick="proceedToPayment()">
+            Proceed to Payment
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <div class="bk-secure-note">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Secure checkout — 256-bit SSL encrypted
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- PAYMENT PAGE -->
+<div class="page" id="page-payment">
+  <div class="pay-page">
+    <div class="pay-header">
+      <button onclick="goTo('booking')" class="pay-back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div>
+        <h2 class="pay-title">Secure Payment</h2>
+        <p class="pay-sub">Your booking details are locked in</p>
+      </div>
+      <div class="pay-secure-badges">
+        <span>🔒 SSL</span>
+        <span>✓ RBI</span>
+        <span>✓ PCI DSS</span>
+      </div>
+    </div>
+
+    <div class="pay-layout">
+
+      <!-- LEFT: order summary -->
+      <div class="pay-left">
+        <div class="pay-card">
+          <div class="pay-card-label">Order Summary</div>
+          <div id="pay-vehicle-summary"></div>
+        </div>
+
+        <div class="pay-card">
+          <div class="pay-card-label">Price Breakdown</div>
+          <div id="pay-price-breakdown"></div>
+        </div>
+
+        <div class="pay-trust-row">
+          <div class="pay-trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>256-bit SSL Encryption</span>
+          </div>
+          <div class="pay-trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>RBI Authorised Gateway</span>
+          </div>
+          <div class="pay-trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Instant Confirmation</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: card visual + pay -->
+      <div class="pay-right">
+        <div class="pay-card">
+          <div class="pay-card-label">Payment Method</div>
+
+          <!-- Plastic card graphic -->
+          <div class="fake-card">
+            <div class="fake-card-chip"></div>
+            <div class="fake-card-num">•••• &nbsp;•••• &nbsp;•••• &nbsp;••••</div>
+            <div class="fake-card-row">
+              <div>
+                <div style="font-size:.6rem;opacity:.5;margin-bottom:.15rem;letter-spacing:.5px;">CARDHOLDER</div>
+                <div>CARDHOLDER NAME</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:.6rem;opacity:.5;margin-bottom:.15rem;letter-spacing:.5px;">EXPIRES</div>
+                <div>MM / YY</div>
+              </div>
+            </div>
+            <div class="fake-card-logo">DriveEasy</div>
+            <div class="fake-card-network">
+              <svg width="36" height="22" viewBox="0 0 50 30"><circle cx="18" cy="15" r="12" fill="rgba(255,255,255,.25)"/><circle cx="32" cy="15" r="12" fill="rgba(255,255,255,.15)"/></svg>
+            </div>
+          </div>
+
+          <div class="pay-methods-row">
+            <span class="pay-method-badge" style="background:#1a1f71;">VISA</span>
+            <span class="pay-method-badge" style="background:#eb001b;">MC</span>
+            <span class="pay-method-badge" style="background:#097939;">RuPay</span>
+            <span class="pay-method-badge" style="background:#4285F4;">UPI</span>
+          </div>
+        </div>
+
+        <!-- Pay button -->
+        <button class="pay-confirm-btn" id="pay-confirm-btn" onclick="confirmPayment()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span id="pay-btn-text">Pay Now</span>
+          <span id="pay-btn-amount"></span>
+        </button>
+
+        <p class="pay-note">By paying you agree to DriveEasy's rental terms. Cancellations within 24h are fully refunded.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESSING OVERLAY -->
+<div class="pay-processing-overlay" id="pay-processing-overlay">
+  <div class="pay-processing-box">
+    <div class="pay-spinner"></div>
+    <div class="pay-processing-title" id="pay-processing-title">Processing Payment…</div>
+    <div class="pay-processing-sub" id="pay-processing-sub">Please do not close this window</div>
+  </div>
+</div>
+
+<!-- CONFIRMATION PAGE -->
+<div class="page" id="page-confirmation">
+  <div class="confirm-box">
+    <div class="confirm-icon">🎉</div>
+    <h2>Booking Confirmed!</h2>
+    <p style="color:var(--muted);margin-bottom:.5rem;">Your vehicle has been successfully booked</p>
+    <div class="bid" id="conf-bid"></div>
+    <div class="confirm-details" id="conf-details"></div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+      <button class="btn-book" style="width:auto;padding:.7rem 2rem;" onclick="goTo('profile');activeTab('orders')">View My Orders</button>
+      <button onclick="goTo('home')" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.7rem 2rem;border-radius:12px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;">Back to Home</button>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-top:1.5rem;font-size:.85rem;color:var(--muted);">
+      📞 Need help? Call <strong style="color:var(--accent)">1800-123-RENT</strong> or <a onclick="openChat()" style="color:var(--accent);cursor:pointer;">chat with us</a>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="profile-page">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">U</div>
+      <div>
+        <div class="profile-name" id="profile-name">Welcome back!</div>
+        <div class="profile-email" id="profile-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="deabadbbac9ebbb3bfb7b2f0bdb1b3">[email&#160;protected]</a></div>
+        <div style="color:var(--muted);font-size:.8rem;margin-top:.3rem;">Member since 2025</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tab-orders" onclick="activeTab('orders')">📋 My Orders</button>
+      <button class="tab" id="tab-active" onclick="activeTab('active')">🚗 Active Rental</button>
+      <button class="tab" id="tab-edit" onclick="activeTab('edit')">✏️ Edit Profile</button>
+    </div>
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<!-- CONTACT PAGE -->
+<div class="page" id="page-contact">
+  <section class="section">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="hero-tag" style="margin-bottom:1rem;">✦ Get In Touch</div>
+        <h2 class="section-title">We're here to <span>help you</span></h2>
+        <p style="color:var(--muted);line-height:1.8;margin:1rem 0 2rem;">Have questions about booking, pricing, or vehicles? Our support team is available 24/7 to assist you.</p>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div><div class="ttl">Phone Support</div><div class="val">1800-123-RENT (24/7)</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div><div class="ttl">Email</div><div class="val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6a191f1a1a05181e2a180f041e010b18440304">[email&#160;protected]</a></div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div><div class="ttl">Live Chat</div><div class="val">Available on our app and website</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🏢</div>
+          <div><div class="ttl">HQ</div><div class="val">Koramangala, Bangalore - 560034</div></div>
+        </div>
+      </div>
+      <div class="contact-form">
+        <h3>Send us a Message</h3>
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="Arjun Mehta">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="arjun@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-input">
+            <option>Booking Help</option><option>Pricing Query</option>
+            <option>Vehicle Issue</option><option>Refund Request</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-input" rows="4" placeholder="Tell us how we can help..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="showToast('Message sent! We\'ll reply within 24 hours. ✓')">Send Message</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal auth-modal">
+    <button class="modal-close" onclick="closeAuth()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Brand header -->
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="auth-brand-name">DriveEasy</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div id="auth-form-login">
+      <div class="auth-welcome">
+        <div class="auth-title">Welcome back</div>
+        <div class="auth-sub">Sign in to access your bookings</div>
+      </div>
+
+      <!-- Social -->
+      <div class="social-login">
+        <button class="social-btn social-google" onclick="doGoogleLogin()">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <div class="social-row">
+          <button class="social-btn social-btn-sm social-facebook" onclick="doFacebookLogin()">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </button>
+          <button class="social-btn social-btn-sm social-apple" onclick="doAppleLogin()">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Apple
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-divider"><span>or sign in with email</span></div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="login-email" placeholder="you@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pass-wrap">
+          <input type="password" class="form-input" id="login-pass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" class="pass-toggle" onclick="togglePass('login-pass',this)">
+            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">
+        Sign In
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="auth-switch">Don't have an account? <button onclick="switchAuthTab('signup')">Create one free →</button></p>
+    </div>
+
+    <!-- ── SIGNUP FORM ── -->
+    <div id="auth-form-signup" style="display:none;">
+      <div class="auth-welcome">
+        <div class="auth-title">Join DriveEasy</div>
+        <div class="auth-sub">Create your free account in seconds</div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" id="signup-fname" placeholder="Arjun" autocomplete="given-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" id="signup-lname" placeholder="Mehta" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="signup-email" placeholder="you@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">+91</span>
+          <input
+            type="tel"
+            class="form-input phone-input"
+            id="signup-phone"
+            placeholder="10-digit mobile number"
+            maxlength="10"
+            autocomplete="tel"
+            inputmode="numeric"
+            oninput="handlePhoneInput(this)"
+            onblur="validatePhoneBlur(this)"
+          >
+          <span class="phone-status" id="phone-status"></span>
+        </div>
+        <div class="phone-hint" id="phone-hint"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pass-wrap">
+          <input type="password" class="form-input" id="signup-pass" placeholder="Create a strong password" autocomplete="new-password">
+          <button type="button" class="pass-toggle" onclick="togglePass('signup-pass',this)">
+            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doSignup()">
+        Create Account
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="auth-switch">Already have an account? <button onclick="switchAuthTab('login')">Sign in →</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS & CONDITIONS MODAL -->
+<div class="modal-overlay" id="termsModal">
+  <div class="modal terms-modal">
+    <div class="terms-header">
+      <div class="terms-icon">📋</div>
+      <div>
+        <h2 style="margin:0 0 .2rem;">Terms &amp; Conditions</h2>
+        <p style="margin:0;font-size:.85rem;color:var(--muted);">Please read and accept before booking</p>
+      </div>
+    </div>
+
+    <div class="terms-body" id="terms-scroll-body">
+      <h4>1. Eligibility</h4>
+      <p>You must hold a valid driving license issued in India. The minimum age for renting a car or bike is 21 years. For luxury vehicles, the minimum age is 25 years.</p>
+
+      <h4>2. Driving License</h4>
+      <p>You are required to upload a clear, valid, and legible copy of your driving license before completing your booking. DriveEasy reserves the right to cancel any booking if the license is found to be expired, invalid, or unreadable.</p>
+
+      <h4>3. Vehicle Usage</h4>
+      <p>Rented vehicles must only be used for lawful purposes on public roads. Off-road driving, racing, or driving under the influence of alcohol or drugs is strictly prohibited and will result in immediate termination of the rental with full liability.</p>
+
+      <h4>4. Fuel &amp; Condition</h4>
+      <p>Vehicles must be returned in the same fuel level and condition as received. Any damage beyond normal wear and tear will be charged to the renter as per the damage assessment report.</p>
+
+      <h4>5. Cancellation &amp; Refunds</h4>
+      <p>Free cancellation is available up to 24 hours before the scheduled pickup. Cancellations within 24 hours will incur a 20% fee. Refunds are processed within 3–5 business days to the original payment method.</p>
+
+      <h4>6. Late Returns</h4>
+      <p>Returns beyond the agreed drop time will be charged at 1.5× the hourly rate for the additional duration. Please inform us in advance if you need an extension.</p>
+
+      <h4>7. Insurance</h4>
+      <p>Basic third-party insurance is included with all rentals. The renter is liable for any damage to the vehicle not covered under the insurance policy.</p>
+
+      <h4>8. Privacy</h4>
+      <p>Your personal information and uploaded documents are stored securely and are only used for verification and booking purposes. We do not share your data with third parties without your consent.</p>
+
+      <h4>9. Governing Law</h4>
+      <p>These terms are governed by the laws of India. Any disputes shall be subject to the jurisdiction of courts in Bangalore, Karnataka.</p>
+    </div>
+
+    <div class="terms-footer">
+      <label class="terms-checkbox-label" id="terms-checkbox-wrap">
+        <input type="checkbox" id="terms-accept-checkbox" onchange="termsCheckChanged()">
+        <span class="terms-checkmark"></span>
+        <span>I have read and agree to the <strong>Terms &amp; Conditions</strong> and <strong>Privacy Policy</strong></span>
+      </label>
+      <div style="display:flex;gap:.8rem;margin-top:1rem;">
+        <button class="btn-terms-cancel" onclick="closeTerms()">Cancel</button>
+        <button class="btn-terms-confirm" id="terms-confirm-btn" onclick="termsConfirmed()" disabled>
+          Confirm &amp; Proceed to Payment →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-btn" onclick="openChat()" title="Chat with us">💬</div>
+<div class="chatbot-window" id="chatWindow">
+  <div class="chat-header"><span class="bot-icon">🤖</span> DriveEasy AI Assistant</div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">Hey! 👋 I'm your DriveEasy assistant. How can I help you today?</div>
+  </div>
+  <div class="chat-suggestions">
+    <span class="chat-sug" onclick="chatQ('Vehicle availability')">Vehicle availability</span>
+    <span class="chat-sug" onclick="chatQ('Pricing info')">Pricing</span>
+    <span class="chat-sug" onclick="chatQ('How to book')">How to book</span>
+    <span class="chat-sug" onclick="chatQ('Pickup instructions')">Pickup help</span>
+    <span class="chat-sug" onclick="chatQ('Contact support')">Contact</span>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     ADMIN LOGIN MODAL
+════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════
+     ADMIN PANEL
+════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+<div class="ap-shell">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="ap-sidebar">
+    <div class="ap-logo">
+      <div class="ap-logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div>
+        <div class="ap-logo-name">DriveEasy</div>
+        <div class="ap-logo-tag">Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="ap-nav">
+      <div class="ap-nav-label">Main Menu</div>
+      <a class="ap-nav-item active" id="anav-dashboard" onclick="adminTab('dashboard')">
+        <span class="ap-nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+        Dashboard
+      </a>
+      <a class="ap-nav-item" id="anav-users" onclick="adminTab('users')">
+        <span class="ap-nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span>
+        Users
+        <span class="ap-nav-count" id="ap-users-count">—</span>
+      </a>
+      <a class="ap-nav-item" id="anav-vehicles" onclick="adminTab('vehicles')">
+        <span class="ap-nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+        Vehicles
+      </a>
+    </nav>
+
+    <div class="ap-sidebar-bottom">
+      <div class="ap-admin-chip">
+        <div class="ap-admin-avatar" id="ap-admin-avatar">A</div>
+        <div class="ap-admin-info">
+          <div class="ap-admin-name" id="ap-admin-name">Super Admin</div>
+          <div class="ap-admin-role">Administrator</div>
+        </div>
+      </div>
+      <button class="ap-signout-btn" onclick="doAdminLogout()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="ap-main">
+
+    <!-- Topbar -->
+    <div class="ap-topbar">
+      <div class="ap-topbar-left">
+        <span class="ap-topbar-label">Admin</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="ap-topbar-page" id="admin-page-title">Dashboard</span>
+      </div>
+      <button class="ap-back-site" onclick="goTo('home')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Back to Site
+      </button>
+    </div>
+
+    <!-- ══════ DASHBOARD TAB ══════ -->
+    <div class="ap-tab active" id="atab-dashboard">
+
+      <div class="ap-page-head">
+        <div>
+          <h1 class="ap-page-title">Dashboard</h1>
+          <p class="ap-page-sub">Live overview of your rental platform</p>
+        </div>
+        <button class="ap-refresh-all-btn" onclick="loadAdminDashboard()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- 6 stat cards -->
+      <div class="ap-stats-row">
+        <div class="ap-stat ap-stat-blue">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-bookings">—</div>
+            <div class="ap-stat-lbl">Total Bookings</div>
+          </div>
+          <div class="ap-stat-chip">All time</div>
+        </div>
+        <div class="ap-stat ap-stat-green">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-revenue">—</div>
+            <div class="ap-stat-lbl">Total Revenue</div>
+          </div>
+          <div class="ap-stat-chip">Earnings</div>
+        </div>
+        <div class="ap-stat ap-stat-purple">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-users">—</div>
+            <div class="ap-stat-lbl">Registered Users</div>
+          </div>
+          <div class="ap-stat-chip">Members</div>
+        </div>
+        <div class="ap-stat ap-stat-orange">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-vehicles">—</div>
+            <div class="ap-stat-lbl">Vehicles Available</div>
+          </div>
+          <div class="ap-stat-chip">Fleet</div>
+        </div>
+        <div class="ap-stat ap-stat-gold">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-today-bookings">—</div>
+            <div class="ap-stat-lbl">Today's Bookings</div>
+          </div>
+          <div class="ap-stat-chip ap-chip-gold">Today</div>
+        </div>
+        <div class="ap-stat ap-stat-gold">
+          <div class="ap-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="ap-stat-body">
+            <div class="ap-stat-val" id="stat-today-revenue">—</div>
+            <div class="ap-stat-lbl">Today's Revenue</div>
+          </div>
+          <div class="ap-stat-chip ap-chip-gold">Today</div>
+        </div>
+      </div>
+
+      <!-- Two-col: city chart + top vehicles -->
+      <div class="ap-grid-2">
+        <div class="ap-card">
+          <div class="ap-card-head">
+            <div class="ap-card-title">
+              <span class="ap-dot ap-dot-blue"></span>Bookings by City
+            </div>
+            <span class="ap-card-badge">Distribution</span>
+          </div>
+          <div class="ap-card-body" id="admin-city-stats">
+            <div class="ap-loading"><div class="ap-spinner"></div> Loading…</div>
+          </div>
+        </div>
+        <div class="ap-card">
+          <div class="ap-card-head">
+            <div class="ap-card-title">
+              <span class="ap-dot ap-dot-gold"></span>Top Vehicles
+            </div>
+            <span class="ap-card-badge">By bookings</span>
+          </div>
+          <div class="ap-card-body" id="admin-top-vehicles">
+            <div class="ap-loading"><div class="ap-spinner"></div> Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent bookings full-width -->
+      <div class="ap-card" style="margin-top:1.2rem;">
+        <div class="ap-card-head">
+          <div class="ap-card-title">
+            <span class="ap-dot ap-dot-green"></span>Recent Bookings
+          </div>
+          <button class="ap-view-all" onclick="adminTab('vehicles')">View vehicle details →</button>
+        </div>
+        <div id="admin-recent-bookings">
+          <div class="ap-loading"><div class="ap-spinner"></div> Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ USERS TAB ══════ -->
+    <div class="ap-tab" id="atab-users">
+      <div class="ap-page-head">
+        <div>
+          <h1 class="ap-page-title">Users</h1>
+          <p class="ap-page-sub">All registered customers and their order history</p>
+        </div>
+      </div>
+      <div class="ap-card">
+        <div class="ap-toolbar">
+          <div class="ap-search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="ap-search-input" type="text" id="user-search" placeholder="Search name, email, phone…" oninput="debounceAdminUsers()">
+          </div>
+          <button class="ap-btn-refresh" onclick="loadAdminUsers()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="admin-users-table">
+          <div class="ap-loading"><div class="ap-spinner"></div> Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ VEHICLES TAB ══════ -->
+    <div class="ap-tab" id="atab-vehicles">
+      <div class="ap-page-head">
+        <div>
+          <h1 class="ap-page-title">Vehicles</h1>
+          <p class="ap-page-sub">All booked vehicles — who booked, when, route & amount</p>
+        </div>
+      </div>
+      <div class="ap-card">
+        <div class="ap-toolbar">
+          <div class="ap-search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="ap-search-input" type="text" id="vehicle-search" placeholder="Search vehicle, user, city…" oninput="debounceAdminVehicles()">
+          </div>
+          <select class="ap-select" id="vehicle-city-filter" onchange="loadAdminVehicles()">
+            <option value="">All Cities</option>
+            <option>Bangalore</option><option>Mumbai</option><option>Delhi</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+            <option>Goa</option><option>Jaipur</option>
+          </select>
+          <select class="ap-select" id="vehicle-type-filter" onchange="loadAdminVehicles()">
+            <option value="">All Types</option>
+            <option>SUV</option><option>Sedan</option><option>Hatchback</option>
+            <option>Scooty</option><option>Bike</option><option>Boat</option>
+          </select>
+          <button class="ap-btn-refresh" onclick="loadAdminVehicles()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="admin-vehicles-table">
+          <div class="ap-loading"><div class="ap-spinner"></div> Loading…</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .ap-main -->
+</div><!-- .ap-shell -->
+</div><!-- #page-admin -->
+
+
+
+
+  <script src="js/datepicker.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

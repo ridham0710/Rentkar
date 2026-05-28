@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveEasy — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:      #080810;
+  --surface: #0f0f18;
+  --card:    #13131e;
+  --border:  rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.04);
+  --accent:  #f0c040;
+  --accent2: #e8563a;
+  --text:    #f0eff8;
+  --muted:   #55546a;
+  --muted2:  #2e2e40;
+  --blue:    #60a5fa;
+  --green:   #34d399;
+  --purple:  #a78bfa;
+  --orange:  #fb923c;
+  --red:     #f87171;
+  --sidebar-w: 240px;
+  --topbar-h:  58px;
+}
+html,body{ height:100%; }
+body{
+  font-family:'DM Sans',sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:99px;}
+
+/* ══════════════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════════════ */
+#login-screen{
+  display:flex; align-items:center; justify-content:center;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative; overflow: hidden;
+}
+#login-screen::before{
+  content:'';
+  position:absolute; top:-30%; left:-20%;
+  width:700px; height:700px; border-radius:50%;
+  background: radial-gradient(circle, rgba(240,192,64,.08) 0%, transparent 65%);
+  pointer-events:none;
+}
+#login-screen::after{
+  content:'';
+  position:absolute; bottom:-30%; right:-15%;
+  width:500px; height:500px; border-radius:50%;
+  background: radial-gradient(circle, rgba(96,165,250,.06) 0%, transparent 65%);
+  pointer-events:none;
+}
+.login-box{
+  width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem 2.5rem 2rem;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  position: relative; z-index: 1;
+}
+.login-brand{
+  display:flex; align-items:center; gap:.8rem;
+  margin-bottom: 2rem;
+}
+.login-brand-icon{
+  width:38px; height:38px; border-radius:10px;
+  background: var(--accent); color:#000;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.login-brand-name{ font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--text); }
+.login-brand-tag{ font-size:.68rem; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; }
+.login-title{ font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--text); margin-bottom:.3rem; }
+.login-sub{ font-size:.84rem; color:var(--muted); margin-bottom:1.8rem; }
+.login-field{ margin-bottom:1.1rem; }
+.login-label{ display:block; font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:.45rem; }
+.login-input{
+  width:100%; background:rgba(255,255,255,.04);
+  border:1.5px solid var(--border);
+  border-radius:10px; padding:.75rem 1rem;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:.9rem;
+  outline:none; transition:border-color .2s, box-shadow .2s;
+}
+.login-input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(240,192,64,.1); }
+.login-input::placeholder{ color:var(--muted2); }
+.login-btn{
+  width:100%; margin-top:.5rem;
+  background:var(--accent); color:#000;
+  border:none; border-radius:10px;
+  padding:.8rem; font-family:'Syne',sans-serif;
+  font-weight:800; font-size:.95rem; cursor:pointer;
+  transition:all .2s; letter-spacing:.2px;
+}
+.login-btn:hover{ background:#ffd060; transform:translateY(-1px); box-shadow:0 8px 24px rgba(240,192,64,.25); }
+.login-btn:disabled{ background:var(--muted2); color:var(--muted); cursor:not-allowed; transform:none; box-shadow:none; }
+.login-hint{
+  margin-top:1.2rem;
+  background: rgba(240,192,64,.06);
+  border:1px solid rgba(240,192,64,.15);
+  border-radius:10px; padding:.75rem 1rem;
+  font-size:.78rem; color:rgba(240,192,64,.7);
+  line-height:1.5;
+}
+.login-error{ margin-top:.8rem; color:var(--red); font-size:.8rem; text-align:center; min-height:1rem; }
+
+/* ══════════════════════════════════════════════
+   ADMIN SHELL
+══════════════════════════════════════════════ */
+#admin-shell{
+  display:none;
+  height: 100vh;
+  flex-direction:row;
+  overflow:hidden;
+}
+#admin-shell.visible{ display:flex; }
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display:flex; flex-direction:column;
+  overflow-y:auto; overflow-x:hidden;
+  flex-shrink:0;
+}
+.sb-brand{
+  display:flex; align-items:center; gap:.75rem;
+  padding:1.3rem 1.2rem 1rem;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sb-brand-icon{
+  width:34px; height:34px; border-radius:9px;
+  background:var(--accent); color:#000;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.sb-brand-name{ font-family:'Syne',sans-serif; font-weight:800; font-size:.92rem; color:var(--text); }
+.sb-brand-sub{ font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+
+.sb-section{ padding:.9rem .8rem .3rem; font-size:.58rem; font-weight:700; color:var(--muted2); text-transform:uppercase; letter-spacing:1.5px; }
+.sb-nav{ padding:0 .65rem; display:flex; flex-direction:column; gap:2px; }
+.sb-item{
+  display:flex; align-items:center; gap:.7rem;
+  padding:.65rem .85rem; border-radius:10px;
+  cursor:pointer; font-size:.84rem; font-weight:500; color:var(--muted);
+  transition:all .15s; position:relative; white-space:nowrap;
+  border:none; background:none; width:100%; text-align:left;
+}
+.sb-item:hover{ background:rgba(255,255,255,.04); color:#bbb; }
+.sb-item.active{ background:rgba(240,192,64,.1); color:var(--accent); font-weight:600; }
+.sb-item.active::before{
+  content:''; position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:3px; height:55%; background:var(--accent); border-radius:99px;
+}
+.sb-icon{ width:17px; height:17px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sb-badge{
+  margin-left:auto; background:rgba(240,192,64,.12); color:var(--accent);
+  font-size:.63rem; font-weight:700; padding:.1rem .42rem;
+  border-radius:99px; min-width:18px; text-align:center;
+}
+.sb-badge.blue{ background:rgba(96,165,250,.12); color:var(--blue); }
+
+.sb-footer{
+  margin-top:auto; padding:.9rem .7rem;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.sb-user{
+  display:flex; align-items:center; gap:.65rem;
+  padding:.6rem .7rem; border-radius:10px;
+  background:rgba(255,255,255,.025); margin-bottom:.6rem; overflow:hidden;
+}
+.sb-user-av{
+  width:30px; height:30px; border-radius:50%;
+  background:var(--accent); color:#000;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.78rem; flex-shrink:0;
+}
+.sb-user-name{ font-size:.79rem; font-weight:600; color:#ccc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-user-role{ font-size:.63rem; color:var(--muted2); }
+.sb-logout{
+  display:flex; align-items:center; justify-content:center; gap:.45rem;
+  width:100%; background:rgba(255,255,255,.03); border:1px solid var(--border);
+  color:var(--muted); padding:.48rem; border-radius:9px; cursor:pointer;
+  font-size:.78rem; font-family:'DM Sans',sans-serif; transition:all .2s;
+}
+.sb-logout:hover{ border-color:rgba(248,113,113,.4); color:var(--red); background:rgba(248,113,113,.04); }
+
+/* ─── MAIN ─── */
+.main{
+  flex:1; min-width:0;
+  display:flex; flex-direction:column;
+  height:100vh; overflow:hidden;
+}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  height:var(--topbar-h); padding:0 1.8rem;
+  background:var(--surface); border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.topbar-left{ display:flex; align-items:center; gap:.5rem; font-size:.82rem; }
+.topbar-crumb-root{ color:var(--muted2); }
+.topbar-crumb-sep{ color:var(--muted2); font-size:.7rem; }
+.topbar-crumb-cur{ color:#ccc; font-weight:600; font-size:.88rem; }
+.topbar-right{ display:flex; align-items:center; gap:.7rem; }
+.topbar-time{ font-size:.75rem; color:var(--muted); }
+.btn-sm{
+  display:flex; align-items:center; gap:.38rem;
+  background:rgba(255,255,255,.04); border:1px solid var(--border);
+  color:var(--muted); padding:.38rem .85rem; border-radius:8px;
+  cursor:pointer; font-size:.76rem; font-family:'DM Sans',sans-serif; transition:all .2s;
+}
+.btn-sm:hover{ border-color:rgba(240,192,64,.4); color:var(--accent); }
+
+/* ─── CONTENT ─── */
+.content{
+  flex:1; overflow-y:auto; padding:1.6rem 1.8rem;
+}
+
+/* ─── PAGE ─── */
+.page{ display:none; }
+.page.active{ display:block; }
+.page-head{
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:1.4rem; gap:1rem; flex-wrap:wrap;
+}
+.page-title{ font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; color:var(--text); margin:0 0 .2rem; }
+.page-sub{ font-size:.81rem; color:var(--muted); margin:0; }
+
+/* ─── STAT CARDS ─── */
+.stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.3rem; }
+.stat-card{
+  border-radius:16px; padding:1.2rem 1.3rem;
+  display:flex; align-items:center; gap:1rem;
+  border:1px solid var(--border);
+  background:var(--card);
+  position:relative; overflow:hidden;
+  transition:border-color .2s, transform .2s;
+}
+.stat-card:hover{ border-color:rgba(255,255,255,.12); transform:translateY(-1px); }
+.stat-card.gold{ border-color:rgba(240,192,64,.15); background:linear-gradient(135deg,rgba(240,192,64,.06),var(--card) 65%); }
+.stat-card.blue{ border-color:rgba(96,165,250,.12); }
+.stat-card.green{ border-color:rgba(52,211,153,.12); }
+.stat-card.purple{ border-color:rgba(167,139,250,.12); }
+.stat-card.orange{ border-color:rgba(251,146,60,.12); }
+.stat-icon{
+  width:44px; height:44px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.stat-card.blue   .stat-icon{ background:rgba(96,165,250,.12);  color:var(--blue); }
+.stat-card.green  .stat-icon{ background:rgba(52,211,153,.12);  color:var(--green); }
+.stat-card.purple .stat-icon{ background:rgba(167,139,250,.12); color:var(--purple); }
+.stat-card.orange .stat-icon{ background:rgba(251,146,60,.12);  color:var(--orange); }
+.stat-card.gold   .stat-icon{ background:rgba(240,192,64,.12);  color:var(--accent); }
+.stat-val{ font-family:'Syne',sans-serif; font-size:1.7rem; font-weight:800; color:var(--text); line-height:1; margin-bottom:.22rem; }
+.stat-lbl{ font-size:.72rem; color:var(--muted); font-weight:500; }
+.stat-tag{
+  position:absolute; top:.85rem; right:.85rem;
+  font-size:.61rem; font-weight:700; padding:.18rem .52rem;
+  border-radius:99px; white-space:nowrap;
+}
+.tag-default{ background:rgba(255,255,255,.04); color:var(--muted2); }
+.tag-up{ background:rgba(52,211,153,.1); color:var(--green); }
+.tag-gold{ background:rgba(240,192,64,.1); color:var(--accent); }
+
+/* ─── PANEL ─── */
+.panel{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden; margin-bottom:1.2rem;
+}
+.panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.95rem 1.3rem; border-bottom:1px solid var(--border2);
+}
+.panel-title{
+  display:flex; align-items:center; gap:.55rem;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem; color:#ccc;
+}
+.dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.dot-gold  { background:var(--accent); box-shadow:0 0 8px rgba(240,192,64,.5); }
+.dot-blue  { background:var(--blue);   box-shadow:0 0 8px rgba(96,165,250,.4); }
+.dot-green { background:var(--green);  box-shadow:0 0 8px rgba(52,211,153,.4); }
+.dot-purple{ background:var(--purple); box-shadow:0 0 8px rgba(167,139,250,.4); }
+.panel-badge{ font-size:.65rem; font-weight:600; color:var(--muted2); background:rgba(255,255,255,.04); border-radius:99px; padding:.2rem .6rem; }
+.panel-body{ padding:1rem 1.3rem; }
+.view-all-btn{ background:none; border:none; color:var(--accent); font-size:.77rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.view-all-btn:hover{ text-decoration:underline; }
+.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+
+/* ─── LOADING ─── */
+.loading{ display:flex; align-items:center; justify-content:center; gap:.55rem; color:var(--muted2); font-size:.82rem; padding:2.5rem 1rem; }
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{ width:14px; height:14px; border-radius:50%; border:2px solid rgba(240,192,64,.15); border-top-color:var(--accent); animation:spin .7s linear infinite; flex-shrink:0; }
+
+/* ─── BARS ─── */
+.bar-row{ display:flex; align-items:center; gap:.75rem; margin-bottom:.65rem; }
+.bar-lbl{ width:100px; font-size:.77rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bar-track{ flex:1; height:6px; background:rgba(255,255,255,.05); border-radius:99px; overflow:hidden; }
+.bar-fill{ height:100%; background:var(--accent); border-radius:99px; transition:width .7s cubic-bezier(.4,0,.2,1); }
+.bar-num{ width:26px; text-align:right; font-size:.77rem; font-weight:700; color:#ccc; }
+
+/* ─── TOOLBAR ─── */
+.toolbar{
+  display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+  padding:.9rem 1.3rem; border-bottom:1px solid var(--border2);
+}
+.search-wrap{
+  flex:1; min-width:200px; display:flex; align-items:center; gap:.5rem;
+  background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:9px; padding:.5rem .8rem;
+}
+.search-wrap:focus-within{ border-color:rgba(240,192,64,.4); }
+.search-input{ flex:1; background:none; border:none; outline:none; color:#ccc; font-family:'DM Sans',sans-serif; font-size:.82rem; }
+.search-input::placeholder{ color:var(--muted2); }
+.filter-select{
+  background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:9px;
+  padding:.5rem .75rem; color:#888; font-family:'DM Sans',sans-serif; font-size:.8rem; cursor:pointer;
+}
+.filter-select:focus{ outline:none; border-color:rgba(240,192,64,.4); }
+.refresh-btn{
+  display:flex; align-items:center; gap:.4rem; background:rgba(255,255,255,.04); border:1px solid var(--border);
+  color:var(--muted); padding:.5rem .9rem; border-radius:9px; cursor:pointer;
+  font-size:.78rem; font-family:'DM Sans',sans-serif; transition:all .2s; white-space:nowrap;
+}
+.refresh-btn:hover{ border-color:rgba(240,192,64,.4); color:var(--accent); }
+
+/* ─── TABLE ─── */
+.tbl-wrap{ overflow-x:auto; }
+.tbl{ width:100%; border-collapse:collapse; font-size:.81rem; min-width:720px; }
+.tbl thead tr{ background:rgba(255,255,255,.025); border-bottom:1px solid var(--border); }
+.tbl th{ color:var(--muted); font-weight:600; text-align:left; padding:.72rem 1.2rem; font-size:.68rem; text-transform:uppercase; letter-spacing:.8px; white-space:nowrap; }
+.tbl td{ padding:.9rem 1.2rem; border-bottom:1px solid var(--border2); vertical-align:middle; color:#aaa; }
+.tbl tr:last-child td{ border-bottom:none; }
+.tbl tbody tr{ transition:background .1s; }
+.tbl tbody tr:hover td{ background:rgba(255,255,255,.02); }
+.tbl-ref{ font-family:'Syne',sans-serif; font-weight:700; color:var(--accent); font-size:.82rem; }
+.tbl-sub{ font-size:.7rem; color:var(--muted2); margin-top:.14rem; }
+.tbl-bold{ color:#ddd; font-weight:600; }
+.tbl-dim{ color:var(--muted); font-size:.78rem; }
+
+/* Avatars */
+.av{
+  width:30px; height:30px; border-radius:50%;
+  background:rgba(240,192,64,.1); color:var(--accent);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.74rem; flex-shrink:0;
+}
+.av-row{ display:flex; align-items:center; gap:.6rem; }
+
+/* Badges */
+.badge{ display:inline-flex; align-items:center; gap:.28rem; padding:.22rem .65rem; border-radius:99px; font-size:.7rem; font-weight:700; text-transform:capitalize; }
+.badge::before{ content:''; width:5px; height:5px; border-radius:50%; }
+.b-confirmed{ background:rgba(96,165,250,.1);  color:var(--blue);   } .b-confirmed::before{ background:var(--blue); }
+.b-active   { background:rgba(52,211,153,.1);  color:var(--green);  } .b-active::before   { background:var(--green); }
+.b-completed{ background:rgba(167,139,250,.1); color:var(--purple); } .b-completed::before{ background:var(--purple); }
+.b-cancelled{ background:rgba(248,113,113,.1); color:var(--red);    } .b-cancelled::before{ background:var(--red); }
+.b-paid     { background:rgba(52,211,153,.08); color:var(--green);  } .b-paid::before     { background:var(--green); }
+
+/* Route */
+.route{ display:inline-flex; align-items:center; gap:.3rem; background:rgba(255,255,255,.04); border-radius:6px; padding:.2rem .6rem; font-size:.72rem; color:var(--muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Empty */
+.empty{ display:flex; flex-direction:column; align-items:center; padding:3rem 1rem; gap:.5rem; text-align:center; }
+.empty-ico{ font-size:2.2rem; opacity:.18; }
+.empty-txt{ color:var(--muted2); font-size:.84rem; }
+.empty-hint{ color:var(--muted2); font-size:.73rem; opacity:.6; }
+
+/* Count pill */
+.count-pill{ display:inline-block; font-size:.72rem; color:var(--muted); padding:.5rem 1.3rem .2rem; }
+.src-live  { color:#34d399; font-size:.72rem; font-weight:700; }
+.src-local { color:#fb923c; font-size:.72rem; font-weight:700; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){ .stats-grid{ grid-template-columns:repeat(2,1fr); } }
+@media(max-width:900px) { .grid-2{ grid-template-columns:1fr; } }
+@media(max-width:768px) { .sidebar{ display:none; } .content{ padding:1rem; } .topbar{ padding:0 1rem; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div>
+        <div class="login-brand-name">DriveEasy</div>
+        <div class="login-brand-tag">Admin Panel</div>
+      </div>
+    </div>
+
+    <h1 class="login-title">Welcome back</h1>
+    <p class="login-sub">Sign in to access the admin control panel</p>
+
+    <div class="login-field">
+      <label class="login-label">Email or Username</label>
+      <input class="login-input" type="text" id="l-user" placeholder="admin@driveeasy.com" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input class="login-input" type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <div class="login-error" id="l-error"></div>
+    <button class="login-btn" id="l-btn" onclick="doLogin()">Sign In to Admin Panel</button>
+
+    <div class="login-hint">
+      Default credentials: &nbsp;<strong>admin@driveeasy.com</strong> / <strong>admin123</strong><br>
+      or username: <strong>admin</strong> / <strong>admin123</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN SHELL
+══════════════════════════════════════════════ -->
+<div id="admin-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div>
+        <div class="sb-brand-name">DriveEasy</div>
+        <div class="sb-brand-sub">Control Panel</div>
+      </div>
+    </div>
+
+    <div class="sb-section">Main Menu</div>
+    <div class="sb-nav">
+      <button class="sb-item active" id="snav-dashboard" onclick="showPage('dashboard')">
+        <span class="sb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+        Dashboard
+      </button>
+      <button class="sb-item" id="snav-bookings" onclick="showPage('bookings')">
+        <span class="sb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        All Bookings
+        <span class="sb-badge" id="sb-bookings-count">0</span>
+      </button>
+      <button class="sb-item" id="snav-users" onclick="showPage('users')">
+        <span class="sb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span>
+        Users
+        <span class="sb-badge blue" id="sb-users-count">0</span>
+      </button>
+      <button class="sb-item" id="snav-vehicles" onclick="showPage('vehicles')">
+        <span class="sb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+        Vehicles
+      </button>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-user-av" id="sb-av">A</div>
+        <div>
+          <div class="sb-user-name" id="sb-name">Super Admin</div>
+          <div class="sb-user-role">Administrator</div>
+        </div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-crumb-root">Admin</span>
+        <span class="topbar-crumb-sep">›</span>
+        <span class="topbar-crumb-cur" id="page-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="clock"></span>
+        <button class="btn-sm" onclick="runDebug()" title="Check DB connection and data counts">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          DB Debug
+        </button>
+        <button class="btn-sm" onclick="refreshCurrent()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+        <button class="btn-sm" onclick="window.close()" title="Return to main site">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Back to Site
+        </button>
+      </div>
+    </div>
+
+    <!-- Content area -->
+    <div class="content">
+
+      <!-- ══ DASHBOARD PAGE ══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub">Live overview of your rental platform</p>
+          </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div><div class="stat-val" id="s-bookings">—</div><div class="stat-lbl">Total Bookings</div></div>
+            <div class="stat-tag tag-up">↑ All time</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <div><div class="stat-val" id="s-revenue">—</div><div class="stat-lbl">Total Revenue</div></div>
+            <div class="stat-tag tag-up">↑ Earnings</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div><div class="stat-val" id="s-users">—</div><div class="stat-lbl">Registered Users</div></div>
+            <div class="stat-tag tag-default">Members</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+            <div><div class="stat-val" id="s-vehicles">—</div><div class="stat-lbl">Vehicles Available</div></div>
+            <div class="stat-tag tag-default">Fleet</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div><div class="stat-val" id="s-today-b">—</div><div class="stat-lbl">Today's Bookings</div></div>
+            <div class="stat-tag tag-gold">Today</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <div><div class="stat-val" id="s-today-r">—</div><div class="stat-lbl">Today's Revenue</div></div>
+            <div class="stat-tag tag-gold">Today</div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="dot dot-blue"></span>Bookings by City</div>
+              <span class="panel-badge">Distribution</span>
+            </div>
+            <div class="panel-body" id="d-city"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="dot dot-gold"></span>Top Vehicles</div>
+              <span class="panel-badge">By bookings</span>
+            </div>
+            <div class="panel-body" id="d-top-v"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+          </div>
+        </div>
+
+        <!-- Recent bookings -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot dot-green"></span>Recent Bookings</div>
+            <button class="view-all-btn" onclick="showPage('bookings')">View all →</button>
+          </div>
+          <div id="d-recent"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+        </div>
+      </div>
+
+      <!-- ══ BOOKINGS PAGE ══ -->
+      <div class="page" id="page-bookings">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">All Bookings</h1>
+            <p class="page-sub">Complete booking history with full details</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="text" id="b-search" placeholder="Search ID, vehicle, user, city…" oninput="debounce('bookings')">
+            </div>
+            <select class="filter-select" id="b-status" onchange="loadBookings()">
+              <option value="">All Status</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="refresh-btn" onclick="loadBookings()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="b-table"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+        </div>
+      </div>
+
+      <!-- ══ USERS PAGE ══ -->
+      <div class="page" id="page-users">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Users</h1>
+            <p class="page-sub">All registered customers and booking history</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="text" id="u-search" placeholder="Search name, email, phone…" oninput="debounce('users')">
+            </div>
+            <button class="refresh-btn" onclick="loadUsers()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="u-table"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+        </div>
+      </div>
+
+      <!-- ══ VEHICLES PAGE ══ -->
+      <div class="page" id="page-vehicles">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Vehicles</h1>
+            <p class="page-sub">All booked vehicles — user, route, time & amount</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="text" id="v-search" placeholder="Search vehicle, user, city…" oninput="debounce('vehicles')">
+            </div>
+            <select class="filter-select" id="v-city" onchange="loadVehicles()">
+              <option value="">All Cities</option>
+              <option>Bangalore</option><option>Mumbai</option><option>Delhi</option>
+              <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+              <option>Goa</option><option>Jaipur</option>
+            </select>
+            <select class="filter-select" id="v-type" onchange="loadVehicles()">
+              <option value="">All Types</option>
+              <option>SUV</option><option>Sedan</option><option>Hatchback</option>
+              <option>Scooty</option><option>Bike</option><option>Boat</option>
+            </select>
+            <button class="refresh-btn" onclick="loadVehicles()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="v-table"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+        </div>
+      </div>
+
+    </div><!-- .content -->
+  </div><!-- .main -->
+</div><!-- #admin-shell -->
+
+<script>
+/* ════════════════════════════════
+   CONFIG & API CLIENT
+════════════════════════════════ */
+const CREDS       = { emails: ['admin@driveeasy.com','admin'], password: 'admin123' };
+const ADMIN_TOKEN = 'driveeasy_admin_2024';
+const API_BASE    = 'api';
+
+async function apiGet(action, params = {}) {
+  const qs  = new URLSearchParams({ action, ...params }).toString();
+  const res = await fetch(`${API_BASE}/admin.php?${qs}`, {
+    credentials: 'include',
+    headers: { 'X-Admin-Token': ADMIN_TOKEN }
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'API error');
+  return json.data;
+}
+
+async function apiPost(action, body = {}, params = {}) {
+  const qs  = new URLSearchParams({ action, ...params }).toString();
+  const res = await fetch(`${API_BASE}/admin.php?${qs}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': ADMIN_TOKEN },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'API error');
+  return json.data;
+}
+
+/* ════════════════════════════════
+   LOCAL FALLBACK
+════════════════════════════════ */
+function localBookings() {
+  try { return JSON.parse(localStorage.getItem('de_admin_bookings') || '[]'); } catch(e){ return []; }
+}
+function localUsers() {
+  try { return JSON.parse(localStorage.getItem('de_admin_users') || '[]'); } catch(e){ return []; }
+}
+function mergeBookings(dbRows, localRows) {
+  const seen = new Set(dbRows.map(b => b.booking_ref || b.id));
+  return [...dbRows, ...localRows.filter(b => !seen.has(b.id) && !seen.has(b.booking_ref))];
+}
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+function fmt(n)  { return (+(n||0)).toLocaleString('en-IN'); }
+function fmtR(n) { return '\u20B9' + fmt(n); }
+function set(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+function spinner(id){ const e=document.getElementById(id); if(e) e.innerHTML='<div class="loading"><div class="spinner"></div> Loading from database\u2026</div>'; }
+function emptyHTML(ico,txt,hint){ return `<div class="empty"><div class="empty-ico">${ico}</div><div class="empty-txt">${txt}</div><div class="empty-hint">${hint}</div></div>`; }
+function sourceTag(isDB){ return isDB ? '<span class="src-live">\uD83D\uDDC4 Live DB</span>' : '<span class="src-local">\uD83D\uDCE6 Local</span>'; }
+
+// Smooth count-up animation
+function countUp(id, rawVal, prefix='', duration=700) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const num = parseFloat(String(rawVal).replace(/[^0-9.]/g,'')) || 0;
+  const start = performance.now();
+  const tick = (now) => {
+    const p    = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const cur  = Math.round(num * ease);
+    el.textContent = prefix + cur.toLocaleString('en-IN');
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ════════════════════════════════
+   LOGIN / LOGOUT
+════════════════════════════════ */
+function doLogin() {
+  const user = document.getElementById('l-user').value.trim().toLowerCase();
+  const pass = document.getElementById('l-pass').value;
+  const err  = document.getElementById('l-error');
+  const btn  = document.getElementById('l-btn');
+  err.textContent = '';
+  if (!user || !pass) { err.textContent = 'Please enter both fields.'; return; }
+  btn.textContent = 'Signing in\u2026'; btn.disabled = true;
+  setTimeout(() => {
+    if (CREDS.emails.includes(user) && pass === CREDS.password) { enterAdminShell(); }
+    else { err.textContent = 'Invalid credentials. Try admin@driveeasy.com / admin123'; btn.textContent = 'Sign In to Admin Panel'; btn.disabled = false; }
+  }, 400);
+}
+function enterAdminShell() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-shell').classList.add('visible');
+  try { sessionStorage.removeItem('de_admin_autologin'); } catch(e){}
+  loadAll(); startClock(); startAutoRefresh();
+}
+function doLogout() {
+  stopAutoRefresh();
+  try { sessionStorage.removeItem('de_admin_autologin'); } catch(e){}
+  document.getElementById('admin-shell').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  ['l-user','l-pass'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('l-error').textContent = '';
+  document.getElementById('l-btn').textContent = 'Sign In to Admin Panel';
+  document.getElementById('l-btn').disabled = false;
+}
+(function tryAutoLogin() {
+  try {
+    const raw = sessionStorage.getItem('de_admin_autologin');
+    if (!raw) return;
+    const { u, p } = JSON.parse(raw);
+    if (CREDS.emails.includes((u||'').toLowerCase().trim()) && p === CREDS.password)
+      setTimeout(enterAdminShell, 80);
+    else sessionStorage.removeItem('de_admin_autologin');
+  } catch(e) {}
+})();
+document.getElementById('l-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+/* ════════════════════════════════
+   AUTO-REFRESH every 30 seconds
+════════════════════════════════ */
+let _refreshTimer = null;
+function startAutoRefresh() {
+  stopAutoRefresh();
+  _refreshTimer = setInterval(() => {
+    if      (currentPage==='dashboard') loadDashboard(false);
+    else if (currentPage==='bookings')  loadBookings();
+    else if (currentPage==='users')     loadUsers();
+    else if (currentPage==='vehicles')  loadVehicles();
+  }, 30000);
+}
+function stopAutoRefresh() {
+  if (_refreshTimer) { clearInterval(_refreshTimer); _refreshTimer = null; }
+}
+
+/* ════════════════════════════════
+   NAVIGATION
+════════════════════════════════ */
+let currentPage = 'dashboard';
+const pageLabels = { dashboard:'Dashboard', bookings:'All Bookings', users:'Users', vehicles:'Vehicles' };
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('snav-' + id).classList.add('active');
+  document.getElementById('page-title').textContent = pageLabels[id] || id;
+  currentPage = id;
+  if (id==='dashboard') loadDashboard();
+  if (id==='bookings')  loadBookings();
+  if (id==='users')     loadUsers();
+  if (id==='vehicles')  loadVehicles();
+}
+function refreshCurrent() { showPage(currentPage); }
+let _dt = null;
+function debounce(page) { clearTimeout(_dt); _dt = setTimeout(() => showPage(page), 350); }
+function startClock() {
+  const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); };
+  tick(); setInterval(tick, 1000);
+}
+
+/* ════════════════════════════════
+   LOAD ALL
+════════════════════════════════ */
+function loadAll() {
+  loadDashboard();
+}
+
+/* ════════════════════════════════
+   DEBUG — checks DB counts directly
+════════════════════════════════ */
+async function runDebug() {
+  const btn = document.querySelector('[onclick="runDebug()"]');
+  if (btn) { btn.textContent = 'Checking…'; btn.disabled = true; }
+  try {
+    const d = await apiGet('debug');
+    const lines = [
+      `✅ Connected to: ${d.db_name} @ ${d.db_host}`,
+      ``,
+      `📊 Table Counts:`,
+      `  • users:    ${d.users_count}`,
+      `  • bookings: ${d.bookings_count}`,
+      `  • vehicles: ${d.vehicles_count}`,
+      `  • offices:  ${d.offices_count}`,
+      ``,
+      `📋 Bookings columns: ${(d.bookings_columns||[]).join(', ')}`,
+      ``,
+    ];
+    if (d.last_booking) {
+      const b = d.last_booking;
+      lines.push(`📦 Last booking:`);
+      lines.push(`  ID: ${b.id}, Ref: ${b.booking_ref}`);
+      lines.push(`  User ID: ${b.user_id}, Vehicle: ${b.vehicle_name||b.vehicle_id}`);
+      lines.push(`  Amount: ₹${b.total_amount}, Status: ${b.status}`);
+      lines.push(`  Created: ${b.created_at}`);
+    } else {
+      lines.push(`⚠️  No bookings in database yet.`);
+    }
+    if (d.last_user) {
+      lines.push(``, `👤 Last user: ${d.last_user.full_name} (${d.last_user.email})`);
+    }
+    showDebugPopup(lines.join('\n'));
+  } catch(e) {
+    showDebugPopup(`❌ Error: ${e.message}\n\nThis means the PHP API call failed.\nCheck:\n1. XAMPP Apache is running\n2. rentkar_db database exists\n3. Open: localhost/rentkar/api/admin.php?action=debug in browser`);
+  }
+  if (btn) { btn.textContent = 'DB Debug'; btn.disabled = false; }
+}
+
+function showDebugPopup(text) {
+  // Remove existing popup
+  document.getElementById('debug-popup')?.remove();
+  const el = document.createElement('div');
+  el.id = 'debug-popup';
+  el.style.cssText = `position:fixed;top:70px;right:20px;width:500px;max-height:80vh;overflow-y:auto;
+    background:#13131e;border:1px solid rgba(240,192,64,.3);border-radius:14px;padding:1.2rem 1.4rem;
+    z-index:9999;font-family:'DM Sans',monospace;font-size:.8rem;line-height:1.7;
+    color:#ccc;box-shadow:0 20px 60px rgba(0,0,0,.6);white-space:pre-wrap;`;
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+    <strong style="color:#f0c040;font-family:'Syne',sans-serif;">🗄 Database Debug</strong>
+    <button onclick="document.getElementById('debug-popup').remove()" style="background:none;border:none;color:#666;cursor:pointer;font-size:1.1rem;">✕</button>
+  </div>` + text.split('\n').map(l => `<div>${l||'&nbsp;'}</div>`).join('');
+  document.body.appendChild(el);
+}
+
+/* ════════════════════════════════
+   DASHBOARD  — pulls all data from DB via ?action=stats
+   stats.recent_bookings is included so no extra API call needed
+════════════════════════════════ */
+async function loadDashboard(showSpinners = true) {
+  if (showSpinners) {
+    ['d-city','d-top-v','d-recent'].forEach(spinner);
+    ['s-bookings','s-revenue','s-users','s-vehicles','s-today-b','s-today-r'].forEach(id => set(id,'\u2026'));
+  }
+
+  let stats = null; let isLive = false;
+  try { stats = await apiGet('stats'); isLive = true; }
+  catch(e) { console.warn('Stats API unavailable, using local cache:', e.message); }
+
+  /* ── Stat cards ── */
+  if (stats) {
+    countUp('s-bookings', stats.total_bookings);
+    countUp('s-revenue',  stats.total_revenue, '\u20B9');
+    countUp('s-users',    stats.total_users);
+    set('s-vehicles', stats.available_vehicles + ' / ' + stats.total_vehicles);
+    countUp('s-today-b', stats.today_bookings);
+    countUp('s-today-r', stats.today_revenue, '\u20B9');
+    document.getElementById('sb-bookings-count').textContent = stats.total_bookings;
+    document.getElementById('sb-users-count').textContent    = stats.total_users;
+
+    // If connected but all zeros — show hint
+    if (stats.total_bookings === 0 && stats.total_users === 0) {
+      if (!document.getElementById('db-zero-hint')) {
+        const h = document.createElement('div');
+        h.id = 'db-zero-hint';
+        h.style.cssText = 'background:rgba(240,192,64,.07);border:1px solid rgba(240,192,64,.2);border-radius:12px;padding:.85rem 1.2rem;margin-bottom:1.1rem;font-size:.81rem;color:rgba(240,192,64,.85);display:flex;align-items:flex-start;gap:.7rem;';
+        h.innerHTML = '<span style="font-size:1rem;margin-top:.05rem;">⚠️</span><span><strong>Database connected but empty.</strong> Click <strong>DB Debug</strong> in the top bar to verify table counts. If bookings_count = 0, run a test booking on the main site. If bookings exist but still show 0, run <code style="background:rgba(255,255,255,.08);padding:.1rem .4rem;border-radius:4px;">sql/alter_bookings.sql</code> in phpMyAdmin.</span>';
+        document.getElementById('page-dashboard')?.querySelector('.page-head')?.after(h);
+      }
+    } else {
+      document.getElementById('db-zero-hint')?.remove();
+    }
+  } else {
+    const bks  = localBookings(); const usrs = localUsers();
+    const tot  = bks.reduce((s,b)=>s+(+(b.total||b.total_amount||0)),0);
+    const tStr = new Date().toLocaleDateString();
+    const todB = bks.filter(b=>(b.bookedAt||b.created_at||'').includes(tStr));
+    const todR = todB.reduce((s,b)=>s+(+(b.total||b.total_amount||0)),0);
+    countUp('s-bookings', bks.length); countUp('s-revenue', tot, '\u20B9');
+    countUp('s-users', usrs.length);   set('s-vehicles','—');
+    countUp('s-today-b', todB.length); countUp('s-today-r', todR, '\u20B9');
+    document.getElementById('sb-bookings-count').textContent = bks.length;
+    document.getElementById('sb-users-count').textContent    = usrs.length;
+  }
+
+  /* ── Bookings by City ── */
+  const cityEl   = document.getElementById('d-city');
+
+  // If DB returned data but all 'Other' (offices not seeded), re-derive from recent_bookings pickup_name
+  let cityData = [];
+  if (stats && stats.by_city && stats.by_city.length) {
+    const hasRealCities = stats.by_city.some(c => c.city && c.city !== 'Other' && c.city !== 'Unknown');
+    if (hasRealCities) {
+      cityData = stats.by_city;
+    } else if (stats.recent_bookings && stats.recent_bookings.length) {
+      // Derive city from pickup_name text (e.g. "Koramangala Hub" → "Bangalore")
+      const cityMap = {
+        'Bangalore':['koramangala','indiranagar','whitefield','electronic city','hebbal','marathahalli','jayanagar'],
+        'Mumbai':['andheri','bandra','lower parel','powai','thane','navi mumbai','dadar','bkc','chembur'],
+        'Delhi':['connaught','dwarka','noida','gurgaon','lajpat','vasant kunj','igi'],
+        'Hyderabad':['hitech','banjara','jubilee','secunderabad','gachibowli','shamshabad'],
+        'Chennai':['t nagar','omr','anna nagar','velachery','guindy','tirusulam'],
+        'Pune':['koregaon','hinjewadi','viman','lohegaon','fc road','wakad'],
+        'Goa':['panaji','calangute','candolim','margao','dabolim','palolem'],
+        'Jaipur':['mi road','vaishali','malviya','mansarovar','sodala','sanganer'],
+      };
+      const cMap = {};
+      stats.recent_bookings.forEach(b => {
+        const pn = (b.pickup_name||'').toLowerCase();
+        let found = 'Other';
+        for (const [city, kws] of Object.entries(cityMap)) {
+          if (kws.some(kw => pn.includes(kw))) { found = city; break; }
+        }
+        if (!cMap[found]) cMap[found] = { city: found, bookings: 0, revenue: 0 };
+        cMap[found].bookings++;
+        cMap[found].revenue += +(b.total_amount||0);
+      });
+      cityData = Object.values(cMap).sort((a,b) => b.bookings - a.bookings);
+    }
+  }
+
+  // Final fallback to localStorage
+  if (!cityData.length) {
+    const cMap = {};
+    localBookings().forEach(b => { const c = b.vehicle?.city||b.vehicle_city||b.city||'Unknown'; cMap[c]=(cMap[c]||0)+1; });
+    cityData = Object.entries(cMap).sort((a,b)=>b[1]-a[1]).map(([city,n])=>({city,bookings:n,revenue:0}));
+  }
+
+  if (!cityData.length) {
+    cityEl.innerHTML = emptyHTML('\uD83C\uDFD9\uFE0F','No city data yet','Complete a booking first');
+  } else {
+    const maxC = Math.max(...cityData.map(c=>+(c.bookings||0)));
+    cityEl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+      <thead><tr>
+        <th style="text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">City</th>
+        <th style="text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">Bookings</th>
+        <th style="text-align:right;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">Revenue</th>
+      </tr></thead>
+      <tbody>
+      ${cityData.filter(c=>c.city&&+(c.bookings||0)>0).map(c=>`
+        <tr>
+          <td style="padding:.55rem 0;color:#ccc;font-weight:500;">${c.city}</td>
+          <td style="padding:.55rem 0;">
+            <div style="display:flex;align-items:center;gap:.6rem;">
+              <div style="flex:1;max-width:90px;height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;">
+                <div style="height:100%;background:var(--accent);border-radius:99px;width:${Math.round(+(c.bookings||0)/maxC*100)}%;transition:width .6s ease;"></div>
+              </div>
+              <span style="color:var(--accent);font-weight:700;font-family:'Syne',sans-serif;min-width:20px;">${c.bookings}</span>
+            </div>
+          </td>
+          <td style="padding:.55rem 0;text-align:right;color:#34d399;font-weight:600;">
+            ${+(c.revenue||0)>0?'\u20B9'+fmt(c.revenue):'—'}
+          </td>
+        </tr>`).join('')}
+      </tbody></table>
+      <div style="margin-top:.6rem;">${sourceTag(isLive)}</div>`;
+  }
+
+  /* ── Top Vehicles ── */
+  const topEl  = document.getElementById('d-top-v');
+  const topData= (stats && stats.top_vehicles && stats.top_vehicles.length)
+    ? stats.top_vehicles
+    : (() => {
+        const vMap = {};
+        localBookings().forEach(b=>{ const k=b.vehicle?.name||b.vehicle_name||'Unknown'; if(!vMap[k]) vMap[k]={name:k,emoji:b.vehicle?.emoji||b.vehicle_emoji||'\uD83D\uDE97',bookings:0,revenue:0}; vMap[k].bookings++; vMap[k].revenue+=+(b.total||b.total_amount||0); });
+        return Object.values(vMap).sort((a,b)=>b.bookings-a.bookings).slice(0,6);
+      })();
+
+  if (!topData.length) {
+    topEl.innerHTML = emptyHTML('\uD83D\uDE97','No vehicle data yet','Make a booking first');
+  } else {
+    const maxV = Math.max(...topData.map(v=>+(v.bookings||0)));
+    topEl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+      <thead><tr>
+        <th style="text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">Vehicle</th>
+        <th style="text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">Bookings</th>
+        <th style="text-align:right;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;padding:.5rem 0 .3rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);">Revenue</th>
+      </tr></thead>
+      <tbody>
+      ${topData.map(v=>`
+        <tr>
+          <td style="padding:.55rem 0;">
+            <span style="font-size:.95rem;margin-right:.3rem;">${v.emoji||'\uD83D\uDE97'}</span>
+            <span style="color:#ccc;font-weight:500;">${v.name||'Unknown'}</span>
+          </td>
+          <td style="padding:.55rem 0;">
+            <div style="display:flex;align-items:center;gap:.6rem;">
+              <div style="flex:1;max-width:90px;height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;">
+                <div style="height:100%;background:#a78bfa;border-radius:99px;width:${Math.round(+(v.bookings||0)/maxV*100)}%;transition:width .6s ease;"></div>
+              </div>
+              <span style="color:#a78bfa;font-weight:700;font-family:'Syne',sans-serif;min-width:20px;">${v.bookings}</span>
+            </div>
+          </td>
+          <td style="padding:.55rem 0;text-align:right;color:#34d399;font-weight:600;">
+            ${+(v.revenue||0)>0?'\u20B9'+fmt(v.revenue):'—'}
+          </td>
+        </tr>`).join('')}
+      </tbody></table>
+      <div style="margin-top:.6rem;">${sourceTag(isLive)}</div>`;
+  }
+
+  /* ── Recent Bookings  (embedded in stats response — no extra call) ── */
+  const recentEl  = document.getElementById('d-recent');
+  const dbRecent  = (stats && stats.recent_bookings) ? stats.recent_bookings : [];
+  const allRecent = mergeBookings(dbRecent, localBookings()).slice(0, 8);
+  recentEl.innerHTML = allRecent.length
+    ? bookingTableHTML(allRecent, true)
+    : emptyHTML('\uD83D\uDCCB','No bookings yet','Complete a booking on the main site to see it here');
+}
+
+/* ════════════════════════════════
+   BOOKINGS — live from DB
+════════════════════════════════ */
+async function loadBookings() {
+  spinner('b-table');
+  const search  = (document.getElementById('b-search')?.value||'').trim();
+  const statusF = document.getElementById('b-status')?.value||'';
+  const el      = document.getElementById('b-table');
+  let dbBks = []; let isLive = false;
+  try {
+    const p = {limit:200};
+    if (statusF) p.status = statusF;
+    if (search)  p.search = search;
+    const d = await apiGet('bookings', p);
+    dbBks = d.bookings || []; isLive = true;
+  } catch(e) { console.warn('Bookings API:', e.message); }
+
+  let bks = mergeBookings(dbBks, localBookings());
+  if (!isLive) {
+    if (statusF) bks = bks.filter(b=>(b.status||'confirmed')===statusF);
+    if (search)  { const q=search.toLowerCase(); bks=bks.filter(b=>(b.booking_ref||b.id||'').toLowerCase().includes(q)||(b.vehicle_name||b.vehicle?.name||'').toLowerCase().includes(q)||(b.user_name||b.userName||b.user_email||b.userEmail||'').toLowerCase().includes(q)); }
+  }
+  document.getElementById('sb-bookings-count').textContent = dbBks.length || bks.length;
+  if (!bks.length) { el.innerHTML = emptyHTML('\uD83D\uDCCB','No bookings found','Try adjusting filters'); return; }
+  el.innerHTML = `<div class="count-pill">${sourceTag(isLive)} &nbsp;\u00B7&nbsp; ${bks.length} booking${bks.length>1?'s':''}</div>` + bookingTableHTML(bks, true);
+}
+
+/* ════════════════════════════════
+   USERS — live from DB
+════════════════════════════════ */
+async function loadUsers() {
+  spinner('u-table');
+  const search = (document.getElementById('u-search')?.value||'').trim();
+  const el     = document.getElementById('u-table');
+  let dbUsers = []; let isLive = false;
+  try { const d = await apiGet('users',{limit:200,...(search?{search}:{})}); dbUsers = d.users||[]; isLive=true; } catch(e) { console.warn('Users API:', e.message); }
+
+  const seen  = new Set(dbUsers.map(u=>u.email));
+  let users   = [...dbUsers, ...localUsers().filter(u=>!seen.has(u.email))];
+  if (!isLive && search) { const q=search.toLowerCase(); users=users.filter(u=>(u.full_name||u.name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)||(u.phone||'').includes(q)); }
+
+  document.getElementById('sb-users-count').textContent = dbUsers.length || users.length;
+  if (!users.length) { el.innerHTML = emptyHTML('\uD83D\uDC65','No users yet','Users appear here after signing up'); return; }
+
+  el.innerHTML = `<div class="count-pill">${sourceTag(isLive)} &nbsp;\u00B7&nbsp; ${users.length} user${users.length>1?'s':''}</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>#</th><th>Customer</th><th>Email</th><th>Phone</th><th>City</th><th>Bookings</th><th>Total Spent</th><th>Joined</th></tr></thead>
+      <tbody>${users.map((u,i)=>{
+        const uname  = u.full_name||u.name||'?';
+        const ubks   = +(u.total_bookings||0);
+        const uspent = +(u.total_spent||0);
+        const joined = u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : (u.joined||'—');
+        return `<tr>
+          <td class="tbl-dim">${String(i+1).padStart(2,'0')}</td>
+          <td><div class="av-row"><span class="av">${uname[0].toUpperCase()}</span><span class="tbl-bold">${uname}</span></div></td>
+          <td class="tbl-dim">${u.email||''}</td>
+          <td class="tbl-dim">${u.phone||'—'}</td>
+          <td class="tbl-dim">${u.city||'—'}</td>
+          <td><strong style="color:#f0c040;font-family:'Syne',sans-serif;font-size:.9rem;">${ubks}</strong></td>
+          <td class="tbl-bold">${fmtR(uspent)}</td>
+          <td class="tbl-dim">${joined}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`;
+}
+
+/* ════════════════════════════════
+   VEHICLES — live from DB
+════════════════════════════════ */
+async function loadVehicles() {
+  spinner('v-table');
+  const search = (document.getElementById('v-search')?.value||'').trim();
+  const cityF  = document.getElementById('v-city')?.value||'';
+  const typeF  = document.getElementById('v-type')?.value||'';
+  const el     = document.getElementById('v-table');
+  let dbBks = []; let isLive = false;
+  try {
+    const p = {limit:200}; if(cityF) p.city=cityF; if(search) p.search=search;
+    const d = await apiGet('bookings', p); dbBks = d.bookings||[]; isLive=true;
+  } catch(e) { console.warn('Vehicles API:', e.message); }
+
+  let bks = mergeBookings(dbBks, localBookings());
+  if (typeF)           bks = bks.filter(b=>(b.vehicle_type||b.vehicle?.type||'').toLowerCase()===typeF.toLowerCase());
+  if (!isLive&&search) { const q=search.toLowerCase(); bks=bks.filter(b=>(b.vehicle_name||b.vehicle?.name||'').toLowerCase().includes(q)||(b.user_name||b.userName||'').toLowerCase().includes(q)||(b.vehicle_city||b.vehicle?.city||'').toLowerCase().includes(q)); }
+
+  if (!bks.length) { el.innerHTML = emptyHTML('\uD83D\uDE97','No booked vehicles found','Bookings appear here after a rental is completed'); return; }
+  el.innerHTML = `<div class="count-pill">${sourceTag(isLive)} &nbsp;\u00B7&nbsp; ${bks.length} booking${bks.length>1?'s':''}</div>` + bookingTableHTML(bks, true);
+}
+
+/* ════════════════════════════════
+   SHARED TABLE RENDERER
+════════════════════════════════ */
+function bookingTableHTML(bks, showUser) {
+  return `<div class="tbl-wrap"><table class="tbl">
+    <thead><tr>
+      <th>Booking ID</th>${showUser?'<th>Customer</th>':''}
+      <th>Vehicle</th><th>Pickup \u2192 Drop</th><th>Dates &amp; Time</th><th>Days</th><th>Amount</th><th>Status</th>
+    </tr></thead>
+    <tbody>${bks.map(b=>{
+      const ref    = b.booking_ref||b.id||'—';
+      const vname  = b.vehicle_name ||b.vehicle?.name ||'—';
+      const vemoji = b.vehicle_emoji||b.vehicle?.emoji||'\uD83D\uDE97';
+      const vbrand = b.vehicle_brand||b.vehicle?.brand||'';
+      const vtype  = b.vehicle_type ||b.vehicle?.type ||'';
+      const pickup = b.pickup_name  ||b.pickupOffice?.name||'—';
+      const drop   = b.drop_name    ||b.dropOffice?.name  ||'—';
+      const dfrom  = b.date_from    ||b.dateFrom||'—';
+      const dto    = b.date_to      ||b.dateTo  ||'—';
+      const tfrom  = b.time_from    ||b.timeFrom||'';
+      const tto    = b.time_to      ||b.timeTo  ||'';
+      const amt    = +(b.total_amount||b.total||0);
+      const status = (b.status||'confirmed').toLowerCase();
+      const uname  = b.resolved_user_name||b.user_name||b.userName||(b.resolved_user_email||b.user_email||b.userEmail||'').split('@')[0]||'—';
+      const uemail = b.resolved_user_email||b.user_email||b.userEmail||'';
+      const when   = b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : (b.bookedAt||'');
+      return `<tr>
+        <td><div class="tbl-ref">${ref}</div><div class="tbl-sub">${when}</div></td>
+        ${showUser?`<td><div class="av-row"><span class="av">${(uname[0]||'?').toUpperCase()}</span><div><div class="tbl-bold">${uname}</div><div class="tbl-sub">${uemail}</div></div></div></td>`:''}
+        <td><div class="tbl-bold">${vemoji} ${vname}</div><div class="tbl-sub">${vbrand}${vbrand&&vtype?' \u00B7 ':''}${vtype}</div></td>
+        <td><div style="margin-bottom:.2rem"><span class="route">\u2191 ${pickup}</span></div><div><span class="route">\u2193 ${drop}</span></div></td>
+        <td><div class="tbl-bold">${dfrom}${tfrom?' '+tfrom:''}</div><div class="tbl-sub">\u2192 ${dto}${tto?' '+tto:''}</div></td>
+        <td class="tbl-dim">${b.days||1}d</td>
+        <td><div class="tbl-bold">${fmtR(amt)}</div><span class="badge b-paid">paid</span></td>
+        <td><span class="badge b-${status}">${status}</span></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+</script>
